@@ -38,7 +38,7 @@ RenderSettings:
   m_ReflectionIntensity: 1
   m_CustomReflection: {fileID: 0}
   m_Sun: {fileID: 0}
-  m_IndirectSpecularColor: {r: 0.44657892, g: 0.4964128, b: 0.5748173, a: 1}
+  m_IndirectSpecularColor: {r: 0.44657898, g: 0.4964133, b: 0.5748178, a: 1}
   m_UseRadianceAmbientProbe: 0
 --- !u!157 &3
 LightmapSettings:
@@ -1732,19 +1732,17 @@ MonoBehaviour:
     towerSize: {x: 4, y: 8, z: 4}
     layoutPosition: {x: 1.5, y: 3.5, z: 1.5}
     layoutScale: {x: 4, y: 8, z: 4}
-    front: {fileID: 1075874913}
-    right: {fileID: 766824343}
-    back: {fileID: 357496608}
-    left: {fileID: 1828610199}
+    pivotPosition: {x: 1.5, y: 3, z: 1.5}
+    cameraLocalPosition: {x: -4.5, y: 3, z: -4.5}
+    cameraLocalRotation: {x: 22.5, y: 45, z: 0}
     orthographicSize: 6
   - presetID: 2
     towerSize: {x: 5, y: 9, z: 5}
     layoutPosition: {x: 2, y: 4, z: 2}
     layoutScale: {x: 5, y: 9, z: 5}
-    front: {fileID: 592277252}
-    right: {fileID: 677945038}
-    back: {fileID: 2031993765}
-    left: {fileID: 650603550}
+    pivotPosition: {x: 1.5, y: 3, z: 1.5}
+    cameraLocalPosition: {x: -4.5, y: 3, z: -4.5}
+    cameraLocalRotation: {x: 22.5, y: 45, z: 0}
     orthographicSize: 7.5
   stageSettings:
   - stage: 1
@@ -1885,11 +1883,11 @@ Transform:
   m_GameObject: {fileID: 461865831}
   serializedVersion: 2
   m_LocalRotation: {x: 0.18023993, y: 0.37533024, z: -0.07465782, w: 0.90612745}
-  m_LocalPosition: {x: -3, y: 6, z: -3}
+  m_LocalPosition: {x: -4.5, y: 3, z: -4.5}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 0}
+  m_Father: {fileID: 1754194618}
   m_LocalEulerAnglesHint: {x: 22.5, y: 45, z: 0}
 --- !u!114 &461865835
 MonoBehaviour:
@@ -1966,8 +1964,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   tetrisController: {fileID: 411465151}
   targetCamera: {fileID: 461865833}
-  moveSpeed: 6
-  rotateSpeed: 8
+  pivot: {fileID: 1754194618}
+  rotationDuration: 0.3
+  invertRotationDirection: 1
   currentDir: 0
 --- !u!82 &461865838
 AudioSource:
@@ -2079,35 +2078,25 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   presets:
   - type: 0
-    intensity: 3
+    range: 0.2
     duration: 0.5
     frequency: 18
-    positionStrength: {x: 0.06, y: 0.08, z: 0.03}
-    rotationStrength: {x: 0.25, y: 0.15, z: 0.2}
   - type: 1
-    intensity: 4
+    range: 0.4
     duration: 2
-    frequency: 8
-    positionStrength: {x: 0.2, y: 0.2, z: 0.2}
-    rotationStrength: {x: 0.2, y: 0.2, z: 0.2}
+    frequency: 20
   - type: 2
-    intensity: 6
+    range: 0.2
     duration: 0.8
-    frequency: 19
-    positionStrength: {x: 0.06, y: 0.08, z: 0.02}
-    rotationStrength: {x: 0.8, y: 0.5, z: 0.7}
+    frequency: 20
   - type: 3
-    intensity: 4
+    range: 0.05
     duration: 0.5
     frequency: 10
-    positionStrength: {x: 0.04, y: 0.05, z: 0.015}
-    rotationStrength: {x: 0.6, y: 0.4, z: 0.5}
   - type: 4
-    intensity: 8
+    range: 0.5
     duration: 0.6
-    frequency: 10
-    positionStrength: {x: 0.07, y: 0.06, z: 0.04}
-    rotationStrength: {x: 0.5, y: 0.7, z: 0.6}
+    frequency: 24
   enableDebugKeys: 1
 --- !u!1 &465806405 stripped
 GameObject:
@@ -4891,6 +4880,38 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 67db9e8f0e2ae9c40bc1e2b64352a6b4, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+--- !u!1 &1754194617
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1754194618}
+  m_Layer: 0
+  m_Name: Pivot
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1754194618
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1754194617}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 1.5, y: 3, z: 1.5}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 461865834}
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1773279548
 GameObject:
   m_ObjectHideFlags: 0
@@ -6208,7 +6229,6 @@ SceneRoots:
   m_Roots:
   - {fileID: 407546221}
   - {fileID: 166372208}
-  - {fileID: 461865834}
   - {fileID: 1961145679}
   - {fileID: 547833543}
   - {fileID: 906416660}
@@ -6225,3 +6245,4 @@ SceneRoots:
   - {fileID: 78634946}
   - {fileID: 1773279549}
   - {fileID: 1051721264}
+  - {fileID: 1754194618}

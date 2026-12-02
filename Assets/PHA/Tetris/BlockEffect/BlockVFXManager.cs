@@ -83,6 +83,9 @@ public class BlockVFXManager : MonoBehaviour
             worldPosition,
             "BombDestroy"
         );
+
+        //카메라 쉐이킹
+        CameraShakeManager.Instance?.Play(CameraShakeType.Explosion);
     }
 
 
