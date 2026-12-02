@@ -1,4 +1,5 @@
 using UnityEngine;
+
 public enum CameraDir
 {
     Front = 0,
@@ -14,158 +15,204 @@ public class SimpleCinematicCamera : MonoBehaviour
 
     [Header("Camera")]
     public Camera targetCamera;
+    public Transform pivot;
 
-    [Header("Camera Movement")]
-    public float moveSpeed = 2f;
+    [Header("Camera Rotation")]
+    [SerializeField, Min(0.01f)]
+    private float rotationDuration = 0.3f;
 
-    public float rotateSpeed = 2f;
+    [SerializeField]
+    private bool invertRotationDirection = false;
 
     public CameraDir currentDir = CameraDir.Front;
 
-    private Transform[] currentCameraPoints;
+    private float currentYaw;
+    private float startYaw;
+    private float targetYaw;
+
+    private float elapsedTime;
+    private float activeDuration;
+
+    private bool isRotating;
+
+    private float YawSign =>
+        invertRotationDirection ? -1f : 1f;
 
     private void Start()
     {
-        ApplyCameraSetting();
-
-        ApplyImmediate();
+        if (!ApplyCameraSetting())
+        {
+            enabled = false;
+            return;
+        }
 
         NotifyDirChanged();
     }
 
     private void Update()
     {
-        if (GameManager.Instance != null && GameManager.Instance.IsGamePaused())
+        if (GameManager.Instance != null &&
+            GameManager.Instance.IsGamePaused())
+        {
             return;
+        }
 
         HandleInput();
-
-        MoveCamera();
+        UpdateRotation();
     }
 
     private void HandleInput()
     {
         if (Input.GetKeyDown(KeyCode.W))
         {
-            RotateLeft();
+            ChangeDirection(-1);
         }
 
         if (Input.GetKeyDown(KeyCode.E))
         {
-            RotateRight();
+            ChangeDirection(1);
         }
     }
 
-    private void RotateLeft()
+    private void ChangeDirection(int step)
     {
-        currentDir = (CameraDir) (((int)currentDir + 3) % 4);
+        currentDir = (CameraDir)(
+            ((int)currentDir + step + 4) % 4
+        );
 
-        Debug.Log($"카메라 왼쪽 회전 : {currentDir}");
-
-        if (tetrisController != null)
-        {
-            tetrisController.SetCameraDir(currentDir);
-        }
+        BeginRotation(step);
+        NotifyDirChanged();
     }
 
-    private void RotateRight()
+    private void BeginRotation(int step)
     {
-        currentDir = (CameraDir) (((int)currentDir + 1) % 4);
+        startYaw = currentYaw;
 
-        Debug.Log($"카메라 오른쪽 회전 : {currentDir}");
+        float desiredYaw = (int)currentDir * 90f * YawSign;
 
-        if (tetrisController != null)
+        // 현재 각도에서 목표 방향까지 최단 회전 거리 계산
+        float delta = Mathf.DeltaAngle(currentYaw, desiredYaw);
+
+        // 정확히 180도 차이인 경우 입력 방향을 우선
+        if (Mathf.Abs(Mathf.Abs(delta) - 180f) < 0.001f)
         {
-            tetrisController.SetCameraDir(currentDir);
+            delta = 180f * step * YawSign;
+        }
+
+        targetYaw = startYaw + delta;
+        elapsedTime = 0f;
+
+        if (Mathf.Abs(delta) < 0.001f)
+        {
+            FinishRotation();
+            return;
+        }
+
+        // 90도 기준 회전 시간에 남은 회전 거리를 반영
+        activeDuration = Mathf.Max(
+            0.01f,
+            rotationDuration * Mathf.Abs(delta) / 90f
+        );
+
+        isRotating = true;
+    }
+
+    private void UpdateRotation()
+    {
+        if (!isRotating)
+            return;
+
+        elapsedTime += Time.deltaTime;
+
+        float t = Mathf.Clamp01(
+            elapsedTime / activeDuration
+        );
+
+        // Ease-Out-Cubic
+        float easedT = 1f - Mathf.Pow(1f - t, 3f);
+
+        currentYaw = Mathf.Lerp(
+            startYaw,
+            targetYaw,
+            easedT
+        );
+
+        pivot.localRotation =
+            Quaternion.Euler(0f, currentYaw, 0f);
+
+        if (t >= 1f)
+        {
+            FinishRotation();
         }
     }
 
-    private void ApplyCameraSetting()
+    private void FinishRotation()
+    {
+        currentYaw = Mathf.Repeat(targetYaw, 360f);
+
+        pivot.localRotation =
+            Quaternion.Euler(0f, currentYaw, 0f);
+
+        isRotating = false;
+    }
+
+    private bool ApplyCameraSetting()
     {
         if (TetrisManager.Instance == null)
         {
-            Debug.LogError("[Camera] " +"TetrisManager.Instance가 없습니다.");
-            return;
+            Debug.LogError("[Camera] TetrisManager가 없습니다.");
+            return false;
         }
 
-        StageSettingPreset preset = TetrisManager.Instance.CurrentSettingPreset;
+        StageSettingPreset preset =
+            TetrisManager.Instance.CurrentSettingPreset;
 
         if (preset == null)
         {
-            Debug.LogError("[Camera] " + "현재 StageSettingPreset이 없습니다.");
-            return;
+            Debug.LogError("[Camera] 현재 StageSettingPreset이 없습니다.");
+            return false;
         }
 
-        currentCameraPoints = preset.GetCameraPoints();
-
-        if (currentCameraPoints == null || currentCameraPoints.Length < 4)
+        if (targetCamera == null)
         {
-            Debug.LogError("[Camera] " + "Camera Point 설정이 올바르지 않습니다.");
-            return;
+            targetCamera = GetComponent<Camera>();
         }
 
-        if (targetCamera != null)
+        if (pivot == null || targetCamera == null)
         {
-            targetCamera.orthographicSize = preset.orthographicSize;
+            Debug.LogError("[Camera] Pivot 또는 Camera가 설정되지 않았습니다.");
+            return false;
         }
 
-        Debug.Log(
-            $"[Camera] " +
-            $"Preset {preset.presetID} 적용\n" +
-            $"Orthographic Size : " +
-            $"{preset.orthographicSize}"
-        );
-    }
-
-    private void MoveCamera()
-    {
-        if (currentCameraPoints == null)
+        if (targetCamera.transform.parent != pivot)
         {
-            return;
+            Debug.LogError("[Camera] Camera는 Pivot의 자식이어야 합니다.");
+            return false;
         }
 
-        if (currentCameraPoints.Length < 4)
-        {
-            return;
-        }
+        // Pivot 위치 및 초기 방향 적용
+        pivot.position = preset.pivotPosition;
 
-        Transform target = currentCameraPoints[(int)currentDir];
+        currentYaw = (int)currentDir * 90f * YawSign;
+        startYaw = currentYaw;
+        targetYaw = currentYaw;
 
-        if (target == null)
-        {
-            Debug.LogWarning(
-                $"[Camera] " +
-                $"Camera Point가 비어있습니다. " +
-                $"Direction : {currentDir}"
-            );
-            return;
-        }
+        pivot.localRotation =
+            Quaternion.Euler(0f, currentYaw, 0f);
 
-        transform.position = Vector3.Lerp(transform.position, target.position, Time.deltaTime * moveSpeed);
-        transform.rotation = Quaternion.Slerp(transform.rotation, target.rotation, Time.deltaTime * rotateSpeed);
-    }
+        // 카메라 기본 위치 및 촬영 각도 적용
+        targetCamera.transform.localPosition =
+            preset.cameraLocalPosition;
 
-    private void ApplyImmediate()
-    {
-        if (currentCameraPoints == null)
-        {
-            return;
-        }
+        targetCamera.transform.localRotation =
+            Quaternion.Euler(preset.cameraLocalRotation);
 
-        if (currentCameraPoints.Length < 4)
-        {
-            return;
-        }
+        targetCamera.orthographicSize =
+            preset.orthographicSize;
 
-        Transform target =currentCameraPoints[(int)currentDir];
+        Debug.Log($"[Camera] Preset {preset.presetID} 적용 완료");
 
-        if (target == null)
-        {
-            return;
-        }
-
-        transform.position = target.position;
-        transform.rotation = target.rotation;
+        return true;
     }
 
     private void NotifyDirChanged()

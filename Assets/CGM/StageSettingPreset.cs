@@ -11,26 +11,15 @@ public class StageSettingPreset
 
     [Header("Tower Layout")]
     public Vector3 layoutPosition = Vector3.zero;
-
     public Vector3 layoutScale = Vector3.one;
 
-    [Header("Camera Points")]
-    public Transform front;
-    public Transform right;
-    public Transform back;
-    public Transform left;
+    [Header("Camera Pivot")]
+    public Vector3 pivotPosition = new Vector3(1.5f, 3f, 1.5f);
+
+    [Header("Camera Transform")]
+    public Vector3 cameraLocalPosition = new Vector3(-4.5f, 3f, -4.5f);
+    public Vector3 cameraLocalRotation = new Vector3(22.5f, 45f, 0f);
 
     [Header("Camera Orthographic Size")]
     public float orthographicSize = 6f;
-
-    public Transform[] GetCameraPoints()
-    {
-        return new Transform[]
-        {
-            front,
-            right,
-            back,
-            left
-        };
-    }
 }

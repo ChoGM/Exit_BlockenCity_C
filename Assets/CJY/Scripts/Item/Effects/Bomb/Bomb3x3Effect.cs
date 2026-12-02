@@ -131,7 +131,6 @@ public class Bomb3x3Effect : ItemEffect
         // Controller가 조작하는 대상도 Bomb으로 교체
         controller.SetCurrentBlock(bombBlock);
 
-
         return ItemUseResult.Succeed(
             "현재 블록을 3x3x3 폭탄으로 교체했습니다."
         );

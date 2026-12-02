@@ -38,7 +38,7 @@ RenderSettings:
   m_ReflectionIntensity: 1
   m_CustomReflection: {fileID: 0}
   m_Sun: {fileID: 0}
-  m_IndirectSpecularColor: {r: 0.44657892, g: 0.4964128, b: 0.5748173, a: 1}
+  m_IndirectSpecularColor: {r: 0.44657898, g: 0.4964133, b: 0.5748178, a: 1}
   m_UseRadianceAmbientProbe: 0
 --- !u!157 &3
 LightmapSettings:
@@ -857,8 +857,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   tetrisController: {fileID: 1666622170}
   targetCamera: {fileID: 381089141}
-  moveSpeed: 6
-  rotateSpeed: 8
+  pivot: {fileID: 1639866464}
+  rotationDuration: 0.3
+  invertRotationDirection: 0
   currentDir: 0
 --- !u!114 &381089144
 MonoBehaviour:
@@ -938,11 +939,11 @@ Transform:
   m_GameObject: {fileID: 381089140}
   serializedVersion: 2
   m_LocalRotation: {x: 0.18023993, y: 0.37533024, z: -0.07465782, w: 0.90612745}
-  m_LocalPosition: {x: -3, y: 6, z: -3}
+  m_LocalPosition: {x: -4.5, y: 3, z: -4.5}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 0}
+  m_Father: {fileID: 1639866464}
   m_LocalEulerAnglesHint: {x: 22.5, y: 45, z: 0}
 --- !u!114 &381089148
 MonoBehaviour:
@@ -2709,8 +2710,8 @@ MonoBehaviour:
   nameText: {fileID: 2146153872}
   dialogText: {fileID: 2146153871}
   dialogPanel: {fileID: 2146153876}
-  acceptButton: {fileID: 2146153870}
-  declineButton: {fileID: 2146153869}
+  acceptClickArea: {fileID: 0}
+  declineClickArea: {fileID: 0}
   typingSpeed: 0.05
   allQuestData:
   - {fileID: 11400000, guid: e2669a4a924dd3d4f9c32d85e331bbd2, type: 2}
@@ -2736,6 +2737,7 @@ MonoBehaviour:
   targetCanvases: []
   blurCamera: {fileID: 0}
   blurActiveObjects: []
+  blurVolume: {fileID: 0}
 --- !u!114 &1101765458
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -3744,7 +3746,8 @@ Transform:
   m_LocalPosition: {x: 1.5, y: 3, z: 1.5}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
-  m_Children: []
+  m_Children:
+  - {fileID: 381089147}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1666622168
@@ -4041,19 +4044,17 @@ MonoBehaviour:
     towerSize: {x: 4, y: 8, z: 4}
     layoutPosition: {x: 1.5, y: 3.5, z: 1.5}
     layoutScale: {x: 4, y: 8, z: 4}
-    front: {fileID: 1991398210}
-    right: {fileID: 179264338}
-    back: {fileID: 1122996893}
-    left: {fileID: 1841407168}
+    pivotPosition: {x: 1.5, y: 3, z: 1.5}
+    cameraLocalPosition: {x: -4.5, y: 3, z: -4.5}
+    cameraLocalRotation: {x: 22.5, y: 45, z: 0}
     orthographicSize: 6
   - presetID: 2
     towerSize: {x: 5, y: 9, z: 5}
     layoutPosition: {x: 2, y: 4, z: 2}
     layoutScale: {x: 5, y: 9, z: 5}
-    front: {fileID: 2027982910}
-    right: {fileID: 1552060746}
-    back: {fileID: 169124530}
-    left: {fileID: 1972111122}
+    pivotPosition: {x: 1.5, y: 3, z: 1.5}
+    cameraLocalPosition: {x: -4.5, y: 4, z: -4.5}
+    cameraLocalRotation: {x: 22.5, y: 45, z: 0}
     orthographicSize: 7.5
   stageSettings:
   - stage: 1
@@ -5822,28 +5823,6 @@ RectTransform:
   m_CorrespondingSourceObject: {fileID: 3540368989677725756, guid: d77dd0935335f0d4c969b760cf5955d5, type: 3}
   m_PrefabInstance: {fileID: 2146153863}
   m_PrefabAsset: {fileID: 0}
---- !u!114 &2146153869 stripped
-MonoBehaviour:
-  m_CorrespondingSourceObject: {fileID: 4514803612787110153, guid: d77dd0935335f0d4c969b760cf5955d5, type: 3}
-  m_PrefabInstance: {fileID: 2146153863}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 4e29b1a8efbd4b44bb3f3716e73f07ff, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
---- !u!114 &2146153870 stripped
-MonoBehaviour:
-  m_CorrespondingSourceObject: {fileID: 2123695347818099872, guid: d77dd0935335f0d4c969b760cf5955d5, type: 3}
-  m_PrefabInstance: {fileID: 2146153863}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 4e29b1a8efbd4b44bb3f3716e73f07ff, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
 --- !u!114 &2146153871 stripped
 MonoBehaviour:
   m_CorrespondingSourceObject: {fileID: 4934512331256649859, guid: d77dd0935335f0d4c969b760cf5955d5, type: 3}
@@ -6028,5 +6007,4 @@ SceneRoots:
   - {fileID: 711582517}
   - {fileID: 1666622175}
   - {fileID: 704779604}
-  - {fileID: 381089147}
   - {fileID: 1639866464}
